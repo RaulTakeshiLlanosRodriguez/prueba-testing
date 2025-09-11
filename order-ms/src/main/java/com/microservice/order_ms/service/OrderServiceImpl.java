@@ -1,6 +1,12 @@
 package com.microservice.order_ms.service;
 
+import com.microservice.order_ms.client.ProductClient;
+import com.microservice.order_ms.client.UserClient;
 import com.microservice.order_ms.exception.ResourceNotFoundException;
+import com.microservice.order_ms.http.ProductResponseDto;
+import com.microservice.order_ms.http.UserResponseDto;
+import com.microservice.order_ms.model.dto.OrderDetailResponseServiceDto;
+import com.microservice.order_ms.model.dto.OrderResponseServiceDto;
 import com.microservice.order_ms.model.entity.Order;
 import com.microservice.order_ms.model.entity.OrderStatus;
 import com.microservice.order_ms.repository.OrderDetailRepository;
@@ -10,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderServiceImpl implements OrderService{
@@ -20,8 +27,14 @@ public class OrderServiceImpl implements OrderService{
     @Autowired
     private OrderDetailRepository orderDetailRepository;
 
+    @Autowired
+    private ProductClient productClient;
+
+    @Autowired
+    private UserClient userClient;
+
     @Override
-    public Order create(Order request) {
+    public OrderResponseServiceDto create(Order request) {
 
         request.setFechaRegistro(LocalDateTime.now());
         request.setOrderStatus(OrderStatus.PENDIENTE);
@@ -38,25 +51,29 @@ public class OrderServiceImpl implements OrderService{
     }
 
     @Override
-    public Order getById(Long id) {
-        return orderRepository.findByIdWithDetails(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order" , id));
+    public OrderResponseServiceDto getById(Long id) {
+
+        return mapToResponse(fetchOrderWithDetails(id));
+
     }
 
     @Override
-    public List<Order> listByUser(Long userId) {
-        return orderRepository.findByUserIdOrderByFechaRegistroDesc(userId);
+    public List<OrderResponseServiceDto> listByUser(Long userId) {
+        List<Order> orders = orderRepository.findByUserIdOrderByFechaRegistroDesc(userId);
+        return orders.stream().map(this::mapToResponse).toList();
     }
 
     @Override
-    public List<Order> findAll() {
-        return orderRepository.findAllWithDetails();
+    public List<OrderResponseServiceDto> findAll() {
+
+        List<Order> orders = orderRepository.findAllWithDetails();
+        return orders.stream().map(this::mapToResponse).toList();
     }
 
     @Override
-    public Order update(Long id, Order data) {
+    public OrderResponseServiceDto update(Long id, Order data) {
 
-        Order orderExists = this.getById(id);
+        Order orderExists = fetchOrderWithDetails(id);
 
         orderExists.setOrderStatus(data.getOrderStatus());
         orderExists.setUserId(data.getUserId());
@@ -70,6 +87,33 @@ public class OrderServiceImpl implements OrderService{
 
         Order orderUpdated = orderRepository.save(orderExists);
 
-        return this.getById(orderUpdated.getId());
+        return mapToResponse(fetchOrderWithDetails(orderUpdated.getId()));
+    }
+
+    private Order fetchOrderWithDetails(Long id) {
+        return orderRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", id));
+    }
+    private OrderResponseServiceDto mapToResponse(Order order) {
+        UserResponseDto userResponseDto = userClient.getUserById(order.getUserId());
+
+        var items = order.getDetails().stream().map(d -> {
+            ProductResponseDto productResponseDto = productClient.findById(d.getProductId());
+
+            return OrderDetailResponseServiceDto.builder()
+                    .productId(productResponseDto.getId())
+                    .productName(productResponseDto.getName())
+                    .quantity(d.getQuantity())
+                    .unitPrice(d.getUnitPrice())
+                    .id(d.getId()).build();
+        }).collect(Collectors.toList());
+
+        return OrderResponseServiceDto.builder()
+                .id(order.getId())
+                .userId(order.getUserId())
+                .userName(userResponseDto.getName())
+                .status(order.getOrderStatus().toString())
+                .items(items)
+                .build();
     }
 }

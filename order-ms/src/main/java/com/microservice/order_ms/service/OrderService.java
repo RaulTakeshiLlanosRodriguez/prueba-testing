@@ -1,13 +1,14 @@
 package com.microservice.order_ms.service;
 
+import com.microservice.order_ms.model.dto.OrderResponseServiceDto;
 import com.microservice.order_ms.model.entity.Order;
 
 import java.util.List;
 
 public interface OrderService {
-    Order create(Order request);
-    Order getById(Long id);
-    List<Order> listByUser(Long userId);
-    List<Order> findAll();              // ← nuevo
-    Order update(Long id, Order data);
+    OrderResponseServiceDto create(Order request);
+    OrderResponseServiceDto getById(Long id);
+    List<OrderResponseServiceDto> listByUser(Long userId);
+    List<OrderResponseServiceDto> findAll();              // ← nuevo
+    OrderResponseServiceDto update(Long id, Order data);
 }
