@@ -10,5 +10,5 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface ProductClient {
 
     @GetMapping("/{id}")
-    public ProductResponseDto findById(@PathVariable Long id);
+    ProductResponseDto findById(@PathVariable Long id);
 }

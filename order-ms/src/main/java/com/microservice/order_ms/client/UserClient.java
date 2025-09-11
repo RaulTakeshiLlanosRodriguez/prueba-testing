@@ -9,5 +9,5 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface UserClient {
 
     @GetMapping("/{id}")
-    public UserResponseDto getUserById(@PathVariable Long id);
+    UserResponseDto getUserById(@PathVariable Long id);
 }
