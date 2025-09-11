@@ -3,6 +3,7 @@ package com.microservice.order_ms.controller;
 import com.microservice.order_ms.mapper.OrderMapper;
 import com.microservice.order_ms.model.dto.OrderDto;
 import com.microservice.order_ms.model.dto.OrderRequestDto;
+import com.microservice.order_ms.model.dto.OrderUpdateRequestDto;
 import com.microservice.order_ms.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,5 +38,10 @@ public class OrderController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<OrderDto>> findByUserId(@PathVariable Long userId){
         return ResponseEntity.ok(OrderMapper.INSTANCE.orderstoOrderDtos(orderService.listByUser(userId)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<OrderDto> update(@Valid @RequestBody OrderUpdateRequestDto requestDto, @PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.CREATED).body(OrderMapper.INSTANCE.ordertoOrderDto(orderService.update(id, OrderMapper.INSTANCE.toEntity(requestDto))));
     }
 }

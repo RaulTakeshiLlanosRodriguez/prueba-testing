@@ -3,6 +3,7 @@ package com.microservice.order_ms.mapper;
 import com.microservice.order_ms.model.dto.OrderDetailDto;
 import com.microservice.order_ms.model.dto.OrderDto;
 import com.microservice.order_ms.model.dto.OrderRequestDto;
+import com.microservice.order_ms.model.dto.OrderUpdateRequestDto;
 import com.microservice.order_ms.model.entity.Order;
 import com.microservice.order_ms.model.entity.OrderDetail;
 import org.mapstruct.Mapper;
@@ -18,6 +19,9 @@ public interface OrderMapper {
 
     @Mapping(target = "details", source = "items")
     Order toEntity(OrderRequestDto requestDto);
+
+    @Mapping(target = "details", source = "items")
+    Order toEntity(OrderUpdateRequestDto requestDto);
 
     @Mapping(target = "items", source = "details")
     OrderDto ordertoOrderDto(Order order);

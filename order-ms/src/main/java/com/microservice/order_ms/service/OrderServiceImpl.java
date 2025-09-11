@@ -55,6 +55,21 @@ public class OrderServiceImpl implements OrderService{
 
     @Override
     public Order update(Long id, Order data) {
-        return null;
+
+        Order orderExists = this.getById(id);
+
+        orderExists.setOrderStatus(data.getOrderStatus());
+        orderExists.setUserId(data.getUserId());
+
+        orderExists.getDetails().clear();
+
+        data.getDetails().forEach(d -> {
+            d.setOrder(orderExists);
+            orderExists.getDetails().add(d);
+        });
+
+        Order orderUpdated = orderRepository.save(orderExists);
+
+        return this.getById(orderUpdated.getId());
     }
 }

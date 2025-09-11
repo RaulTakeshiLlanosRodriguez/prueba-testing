@@ -20,6 +20,7 @@
   <modules>
     <module>producto-ms</module>
     <module>order-ms</module>
+    <module>user-ms</module>
   </modules>
 
   <properties>

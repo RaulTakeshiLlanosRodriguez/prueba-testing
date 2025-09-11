@@ -1,0 +1,70 @@
+package com.microservice.user_ms.service;
+
+import com.microservice.user_ms.exception.ResourceNotFoundException;
+import com.microservice.user_ms.model.dto.UserUpdateRequestDto;
+import com.microservice.user_ms.model.entity.User;
+import com.microservice.user_ms.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    public List<User> listAll() {
+        return (List<User>) userRepository.findAll();
+    }
+
+    @Override
+    public User findById(Long id) {
+
+        return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario", id));
+    }
+
+    @Override
+    public User save(User user) {
+        user.setFechaRegistro(LocalDateTime.now());
+        user.setActive(Boolean.TRUE);
+        return userRepository.save(user);
+    }
+
+    @Override
+    public User update(UserUpdateRequestDto user, Long id) {
+        return userRepository.findById(id)
+                .map(u -> {
+                    u.setName(user.getName());
+                    u.setEmail(user.getEmail());
+                    u.setActive(user.getActive());
+                    u.setFechaRegistro(LocalDateTime.now());
+                    return userRepository.save(u);
+                })
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", id));
+
+    }
+
+    @Override
+    public void delete(Long id) {
+
+        if(userRepository.existsById(id)){
+            throw new ResourceNotFoundException("Usuario", id);
+        }
+
+        userRepository.deleteById(id);
+    }
+
+    @Override
+    public List<User> findByActive() {
+        return userRepository.findByActiveTrue();
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+}
