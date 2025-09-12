@@ -20,6 +20,15 @@
         <module name="producto-ms" />
         <module name="user-ms" />
       </profile>
+      <profile name="Annotation profile for composition-order" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+        </processorPath>
+        <module name="composition-order" />
+      </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="microservices-config" target="21" />
@@ -31,6 +40,7 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="composition-order" options="-parameters" />
       <module name="microservices-config" options="-parameters" />
       <module name="microservices-course" options="-parameters" />
       <module name="microservices-eureka" options="-parameters" />

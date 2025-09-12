@@ -21,6 +21,7 @@
     <module>producto-ms</module>
     <module>order-ms</module>
     <module>user-ms</module>
+    <module>composition-order</module>
   </modules>
 
   <properties>
