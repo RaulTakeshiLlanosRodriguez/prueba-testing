@@ -9,12 +9,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-@FeignClient(name = "order-ms", url = "localhost:8081/api/orders")
+@FeignClient(name = "order-ms", path = "/api/orders")
 public interface OrderFeignClient {
 
-    @PostMapping
+    @PostMapping()
     OrderDto create(@RequestBody OrderCreateRequestDto requestDto);
 
-    @GetMapping
+    @GetMapping()
     List<OrderDto> findAll();
 }
