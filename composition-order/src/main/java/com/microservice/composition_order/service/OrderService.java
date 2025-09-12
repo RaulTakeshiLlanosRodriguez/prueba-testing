@@ -21,4 +21,7 @@ public class OrderService {
     public List<OrderDto> findAll(){
         return orderFeignClient.findAll();
     }
+    public OrderDto findById(Long id){
+        return orderFeignClient.findById(id);
+    }
 }

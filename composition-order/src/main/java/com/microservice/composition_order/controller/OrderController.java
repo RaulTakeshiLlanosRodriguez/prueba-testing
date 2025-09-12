@@ -26,4 +26,9 @@ public class OrderController {
     public ResponseEntity<List<OrderDto>> findAll(){
         return ResponseEntity.ok(orderService.findAll());
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderDto> findById(@PathVariable Long id){
+        return ResponseEntity.ok(orderService.findById(id));
+    }
 }
