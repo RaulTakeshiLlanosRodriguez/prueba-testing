@@ -12,9 +12,9 @@ import java.util.List;
 @FeignClient(name = "order-ms", path = "/api/orders")
 public interface OrderFeignClient {
 
-    @PostMapping()
+    @PostMapping
     OrderDto create(@RequestBody OrderCreateRequestDto requestDto);
 
-    @GetMapping()
+    @GetMapping
     List<OrderDto> findAll();
 }
